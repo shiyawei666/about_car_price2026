@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026年一季度GDP排行榜</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html, body {
+            height: 100%;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+        }
+
+        .container {
+            width: 393px;
+            height: 653px;
+            background: #1a1a2e;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        h1 {
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .chart-container {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .x-axis {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 45px 8px 45px;
+            margin-bottom: 8px;
+            color: #888;
+            font-size: 9px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .bars-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+            padding-right: 3px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.2) transparent;
+        }
+
+        .bars-container::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .bars-container::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .city-name {
+            width: 45px;
+            font-size: 9px;
+            color: #fff;
+            text-align: right;
+            flex-shrink: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .bar-wrapper {
+            flex: 1;
+            height: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            border-radius: 8px;
+            width: 0;
+            transition: width 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 45%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.35), transparent);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .bar.first { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+        .bar.second { background: linear-gradient(90deg, #9ca3af, #6b7280); }
+        .bar.third { background: linear-gradient(90deg, #d97706, #b45309); }
+        .bar.other { background: linear-gradient(90deg, #60a5fa, #3b82f6); }
+
+        .gdp-value {
+            width: 45px;
+            font-size: 9px;
+            color: #fff;
+            font-weight: 600;
+            text-align: left;
+            flex-shrink: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 9px;
+            color: #888;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .stat-label {
+            font-size: 8px;
+            color: #888;
+            margin-top: 1px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>2026年一季度GDP排行榜</h1>
+        
+        <div class="chart-container">
+            <div class="x-axis">
+                <span>0亿</span>
+                <span>3000亿</span>
+                <span>6000亿</span>
+                <span>9000亿</span>
+                <span>12000亿</span>
+                <span>14000亿</span>
+            </div>
+
+            <div class="bars-container" id="barsContainer">
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(90deg, #fbbf24, #f59e0b);"></div>
+                    <span>第1名</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(90deg, #9ca3af, #6b7280);"></div>
+                    <span>第2名</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(90deg, #d97706, #b45309);"></div>
+                    <span>第3名</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: linear-gradient(90deg, #60a5fa, #3b82f6);"></div>
+                    <span>其他</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value">20城</div>
+                <div class="stat-label">上榜城市</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">1.35万亿</div>
+                <div class="stat-label">最高GDP</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">2580亿</div>
+                <div class="stat-label">最低GDP</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cities = [
+            { name: '上海', gdp: 13526.91, growth: 5.9, rank: 1 },
+            { name: '北京', gdp: 12931.50, growth: 5.9, rank: 2 },
+            { name: '深圳', gdp: 9594.13, growth: 5.8, rank: 3 },
+            { name: '广州', gdp: 7988.88, growth: 6.0, rank: 4 },
+            { name: '重庆', gdp: 7923.49, growth: 4.5, rank: 5 },
+            { name: '苏州', gdp: 6440.57, growth: 5.8, rank: 6 },
+            { name: '成都', gdp: 6311.36, growth: 5.7, rank: 7 },
+            { name: '杭州', gdp: 6109.00, growth: 5.6, rank: 8 },
+            { name: '武汉', gdp: 5042.99, growth: 5.7, rank: 9 },
+            { name: '南京', gdp: 4939.60, growth: 5.3, rank: 10 },
+            { name: '宁波', gdp: 4641.00, growth: 5.6, rank: 11 },
+            { name: '天津', gdp: 4420.00, growth: 5.0, rank: 12 },
+            { name: '青岛', gdp: 4339.39, growth: 6.0, rank: 13 },
+            { name: '无锡', gdp: 4285.00, growth: 5.7, rank: 14 },
+            { name: '长沙', gdp: 4150.00, growth: 5.5, rank: 15 },
+            { name: '郑州', gdp: 4080.00, growth: 5.4, rank: 16 },
+            { name: '济南', gdp: 2740.00, growth: 5.8, rank: 17 },
+            { name: '合肥', gdp: 2690.00, growth: 5.9, rank: 18 },
+            { name: '佛山', gdp: 2650.00, growth: 5.7, rank: 19 },
+            { name: '西安', gdp: 2580.00, growth: 5.6, rank: 20 }
+        ];
+
+        const maxGdp = 14000;
+        const container = document.getElementById('barsContainer');
+
+        cities.sort((a, b) => b.gdp - a.gdp);
+
+        cities.forEach((city) => {
+            const row = document.createElement('div');
+            row.className = 'bar-row';
+
+            const name = document.createElement('div');
+            name.className = 'city-name';
+            name.textContent = city.name;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'bar-wrapper';
+
+            const bar = document.createElement('div');
+            let barClass = 'other';
+            if (city.rank === 1) barClass = 'first';
+            else if (city.rank === 2) barClass = 'second';
+            else if (city.rank === 3) barClass = 'third';
+            bar.className = 'bar ' + barClass;
+            bar.style.width = '0%';
+            bar.dataset.gdp = city.gdp;
+
+            const value = document.createElement('div');
+            value.className = 'gdp-value';
+            value.textContent = city.gdp + '亿';
+
+            wrapper.appendChild(bar);
+            row.appendChild(name);
+            row.appendChild(wrapper);
+            row.appendChild(value);
+
+            container.appendChild(row);
+        });
+
+        function runAnimation() {
+            const bars = document.querySelectorAll('.bar');
+            
+            bars.forEach((bar, index) => {
+                setTimeout(() => {
+                    const gdp = parseFloat(bar.dataset.gdp);
+                    const width = (gdp / maxGdp) * 100;
+                    bar.style.width = width + '%';
+                }, index * 70);
+            });
+            
+            setTimeout(() => {
+                bars.forEach((bar, index) => {
+                    setTimeout(() => {
+                        bar.style.width = '0%';
+                    }, index * 50);
+                });
+                
+                setTimeout(() => {
+                    runAnimation();
+                }, 2000);
+            }, 5000);
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(runAnimation, 400);
+        });
+    </script>
+</body>
+</html>
